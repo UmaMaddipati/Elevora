@@ -10,6 +10,7 @@ import { User } from '../models/User';
 export interface AuthRequest extends Request {
   userId?: string;
   user?: any;
+  file?: any; // For multer file uploads
 }
 
 export const authenticate = async (
