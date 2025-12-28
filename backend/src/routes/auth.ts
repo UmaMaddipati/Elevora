@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
+import * as jwt from 'jsonwebtoken';
 import { User } from '../models/User';
 import { config } from '../config/env';
 import { authenticate, AuthRequest } from '../middleware/auth';
