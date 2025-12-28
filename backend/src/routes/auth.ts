@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import * as jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
 import { User } from '../models/User';
 import { config } from '../config/env';
 import { authenticate, AuthRequest } from '../middleware/auth';
@@ -33,7 +33,7 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
       config.jwtSecret,
       {
         expiresIn: config.jwtExpiresIn
-      }
+      } as SignOptions
     );
 
     res.status(201).json({
@@ -79,7 +79,7 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
       config.jwtSecret,
       {
         expiresIn: config.jwtExpiresIn
-      }
+      } as SignOptions
     );
 
     res.json({
