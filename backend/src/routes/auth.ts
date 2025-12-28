@@ -28,7 +28,6 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
     const user = new User({ email, password, name });
     await user.save();
 
-    // @ts-expect-error - jsonwebtoken types are strict but '7d' is valid expiresIn value
     const token = jwt.sign(
       { userId: user._id.toString() },
       config.jwtSecret,
@@ -75,7 +74,6 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // @ts-expect-error - jsonwebtoken types are strict but '7d' is valid expiresIn value
     const token = jwt.sign(
       { userId: user._id.toString() },
       config.jwtSecret,
