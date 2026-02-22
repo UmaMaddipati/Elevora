@@ -156,8 +156,7 @@
       "REST APIs",
       "Mobile Development"
     ]
-  }
-  ,
+  },
   {
     "roleId": "data-engineer",
     "roleName": "Data Engineer",
@@ -348,8 +347,58 @@
       "Statistics",
       "Papers and Experimentation"
     ]
+  },
+  {
+    "roleId": "cloud-architect",
+    "roleName": "Cloud Architect",
+    "description": "Design comprehensive enterprise cloud solutions and architectures.",
+    "category": "Architecture",
+    "requiredSkills": [
+      "AWS",
+      "Azure",
+      "System Design",
+      "Cloud Security",
+      "Networking",
+      "Scalability"
+    ]
+  },
+  {
+    "roleId": "systems-engineer",
+    "roleName": "Systems Engineer",
+    "description": "Design and manage complex, integrated operating systems and networks.",
+    "category": "Infrastructure",
+    "requiredSkills": [
+      "Linux",
+      "Networking",
+      "Bash",
+      "System Administration",
+      "Hardware Setup"
+    ]
+  },
+  {
+    "roleId": "sql-developer",
+    "roleName": "SQL Developer",
+    "description": "Write complex queries, stored procedures, and optimize database schemas.",
+    "category": "Data",
+    "requiredSkills": [
+      "SQL",
+      "PostgreSQL",
+      "MySQL",
+      "Query Optimization",
+      "Schema Design"
+    ]
+  },
+  {
+    "roleId": "python-developer",
+    "roleName": "Python Developer",
+    "description": "Craft robust server-side applications, scripts, and automations strictly in Python.",
+    "category": "Software Engineering",
+    "requiredSkills": [
+      "Python",
+      "Django",
+      "FastAPI",
+      "REST APIs",
+      "Scripting"
+    ]
   }
 ]
-
-
-

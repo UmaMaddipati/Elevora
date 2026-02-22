@@ -5,7 +5,8 @@ import axios from 'axios';
  * Configured axios instance with base URL and auth token interceptor
  */
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api', // Fallback for local dev if env var missing
+  timeout: 300000, // 5 minutes to prevent browser giving up on AI generation early
   headers: {
     'Content-Type': 'application/json'
   }

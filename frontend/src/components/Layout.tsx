@@ -26,36 +26,33 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="flex justify-between h-16">
             <div className="flex">
               <Link to="/dashboard" className="flex items-center px-2 py-2 text-xl font-bold text-white">
-                🚀 Career Copilot
+                🚀 Elevora
               </Link>
               <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
                 <Link
                   to="/dashboard"
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                    isActive('/dashboard')
+                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${isActive('/dashboard')
                       ? 'border-blue-500 text-white'
                       : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
-                  }`}
+                    }`}
                 >
                   Dashboard
                 </Link>
                 <Link
                   to="/upload"
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                    isActive('/upload')
+                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${isActive('/upload')
                       ? 'border-blue-500 text-white'
                       : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
-                  }`}
+                    }`}
                 >
                   Upload Resume
                 </Link>
                 <Link
                   to="/history"
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                    isActive('/history')
+                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${isActive('/history')
                       ? 'border-blue-500 text-white'
                       : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
-                  }`}
+                    }`}
                 >
                   History
                 </Link>

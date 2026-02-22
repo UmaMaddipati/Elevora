@@ -56,7 +56,6 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
       });
       formData.append('target_role_id', targetRoleId);
 
-      console.log(`📤 Sending resume to AI service: ${resume.originalName}`);
       const aiResponse = await axios.post(
         `${config.aiServiceUrl}/analyze`,
         formData,
@@ -64,12 +63,11 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
           headers: {
             ...formData.getHeaders()
           },
-          timeout: 120000, // 120 second timeout (2 minutes) for model loading
+          timeout: 300000, // 300 second timeout (5 minutes) for deep AI generation
           maxContentLength: Infinity,
           maxBodyLength: Infinity
         }
       );
-      console.log('✅ Received response from AI service');
 
       const analysisData = aiResponse.data;
 
@@ -77,7 +75,7 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
       const normalizeSkills = (skills: any[]) => {
         return skills.map((skill: any) => ({
           ...skill,
-          confidence: skill.confidence !== undefined 
+          confidence: skill.confidence !== undefined
             ? Math.max(0, Math.min(1, skill.confidence)) // Clamp between 0 and 1
             : undefined
         }));
@@ -108,17 +106,17 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
       console.error('AI Service Error:', aiError.message);
       console.error('Error code:', aiError.code);
       console.error('Error details:', aiError.response?.data || aiError.message);
-      
+
       // If AI service is unavailable or connection reset, return stub response
-      const isConnectionError = 
-        aiError.code === 'ECONNREFUSED' || 
+      const isConnectionError =
+        aiError.code === 'ECONNREFUSED' ||
         aiError.code === 'ECONNRESET' ||
         aiError.code === 'ETIMEDOUT' ||
         aiError.code === 'ENOTFOUND' ||
         aiError.message?.includes('ECONNRESET') ||
         aiError.message?.includes('timeout') ||
         aiError.response?.status >= 500;
-      
+
       if (isConnectionError) {
         console.warn('⚠️  AI service unavailable, using stub response');
         const stubAnalysis = new Analysis({

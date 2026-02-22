@@ -38,7 +38,7 @@ const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Navigate to="/upload" replace />} />
       </Routes>
     </AuthProvider>
   );

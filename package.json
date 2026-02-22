@@ -1,5 +1,5 @@
 {
-  "name": "career-copilot-monorepo",
+  "name": "elevora-monorepo",
   "private": true,
   "version": "0.1.0",
   "workspaces": [
@@ -12,5 +12,3 @@
     "install:all": "npm install && cd ai-service && pip install -r requirements.txt || echo \"Setup Python deps later\""
   }
 }
-
-

@@ -11,7 +11,7 @@ class Skill(BaseModel):
 class RecommendedRole(BaseModel):
     roleId: str
     roleName: str
-    matchScore: float
+    matchScore: int
     reason: str
 
 
@@ -31,7 +31,7 @@ class WeekPlan(BaseModel):
 class AnalysisResponse(BaseModel):
     targetRoleId: str
     targetRoleName: str
-    matchScore: float
+    matchScore: int
     matchedSkills: List[Skill]
     missingSkills: List[Skill]
     recommendedRoles: List[RecommendedRole]

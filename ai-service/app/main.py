@@ -1,12 +1,22 @@
+import sys
+import os
+
+# Add project root to sys.path to fix module resolution
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List
 
-from .schemas import AnalysisResponse
-from .services.resume_parser import extract_text_from_file
-from .services.skills_engine import analyze_resume_for_role
+from app.schemas import AnalysisResponse
+from app.services.resume_parser import extract_text_from_file
+from app.services.skills_engine import analyze_resume_for_role
 
-app = FastAPI(title="Career Copilot AI Service")
+app = FastAPI(title="Elevora AI Service")
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,7 +29,6 @@ app.add_middleware(
 @app.get("/health")
 async def health():
     return {"status": "ok", "service": "ai-service"}
-
 
 @app.post("/analyze", response_model=AnalysisResponse)
 async def analyze_resume(
@@ -35,9 +44,7 @@ async def analyze_resume(
         if not resume_text.strip():
             raise HTTPException(status_code=400, detail="Could not extract text from resume")
 
-        print(f"📄 Received analysis request for role: {target_role_id}")
-        analysis = analyze_resume_for_role(resume_text, target_role_id)
-        print(f"✅ Analysis complete. Match score: {analysis.matchScore}, Matched skills: {len(analysis.matchedSkills)}")
+        analysis = await analyze_resume_for_role(resume_text, target_role_id)
         return analysis
     except HTTPException:
         raise

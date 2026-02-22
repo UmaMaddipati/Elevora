@@ -1,5 +1,5 @@
 {
-  "name": "career-copilot-frontend",
+  "name": "elevora-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -31,5 +31,3 @@
     "vite": "^5.4.8"
   }
 }
-
-

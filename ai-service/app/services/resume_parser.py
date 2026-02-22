@@ -1,50 +1,47 @@
-from fastapi import UploadFile
-import tempfile
-import os
-from typing import Tuple
-
-import pdfplumber
+import io
+from fastapi import UploadFile, HTTPException
+import pypdf
 import docx
-
-
-def _extract_from_pdf(path: str) -> str:
-    text = ""
-    with pdfplumber.open(path) as pdf:
-        for page in pdf.pages:
-            text += page.extract_text() or ""
-            text += "\n"
-    return text
-
-
-def _extract_from_docx(path: str) -> str:
-    doc = docx.Document(path)
-    text = "\n".join(p.text for p in doc.paragraphs)
-    return text
-
 
 async def extract_text_from_file(file: UploadFile) -> str:
     """
-    Save uploaded file to a temp path and extract text depending on type.
-    Supports PDF and DOCX. Falls back to binary decode for unknown types.
+    Extract text content from an uploaded file (PDF or DOCX).
     """
-    suffix = os.path.splitext(file.filename)[1].lower()
-
-    # Write to temp file
-    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-        contents = await file.read()
-        tmp.write(contents)
-        tmp_path = tmp.name
+    filename = file.filename.lower()
+    content = await file.read()
+    file_stream = io.BytesIO(content)
 
     try:
-        if suffix == ".pdf":
-            return _extract_from_pdf(tmp_path)
-        if suffix in (".docx", ".doc"):
-            return _extract_from_docx(tmp_path)
-
-        # Fallback: try to decode as text
-        return contents.decode("utf-8", errors="ignore")
+        if filename.endswith(".pdf"):
+            return _extract_from_pdf(file_stream)
+        elif filename.endswith(".docx"):
+            return _extract_from_docx(file_stream)
+        elif filename.endswith(".txt"):
+            return content.decode("utf-8")
+        else:
+            raise HTTPException(
+                status_code=400, 
+                detail="Unsupported file format. Please upload PDF, DOCX, or TXT."
+            )
+    except Exception as e:
+        print(f"Error extracting text from {filename}: {str(e)}")
+        raise HTTPException(
+            status_code=400,
+            detail=f"Could not parse file: {str(e)}"
+        )
     finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+        # Reset file cursor just in case, though we used a copy
+        await file.seek(0)
 
+def _extract_from_pdf(stream: io.BytesIO) -> str:
+    reader = pypdf.PdfReader(stream)
+    text = []
+    for page in reader.pages:
+        extracted = page.extract_text()
+        if extracted:
+            text.append(extracted)
+    return "\n".join(text)
 
+def _extract_from_docx(stream: io.BytesIO) -> str:
+    doc = docx.Document(stream)
+    return "\n".join([para.text for para in doc.paragraphs])

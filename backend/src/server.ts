@@ -42,10 +42,11 @@ const startServer = async (): Promise<void> => {
   try {
     await connectDatabase();
     await seedRolesIfEmpty(); // Seed roles if database is empty
-    app.listen(config.port, () => {
+    const server = app.listen(config.port, () => {
       console.log(`🚀 Backend server running on port ${config.port}`);
       console.log(`📝 Environment: ${config.nodeEnv}`);
     });
+    server.setTimeout(360000); // 6 mins timeout to prevent breaking on slow AI tasks
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);

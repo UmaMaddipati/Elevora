@@ -354,19 +354,81 @@ const defaultRoles = [
       'Statistics',
       'Papers and Experimentation'
     ]
+  },
+  {
+    roleId: 'cloud-architect',
+    roleName: 'Cloud Architect',
+    description: 'Design comprehensive enterprise cloud solutions and architectures.',
+    category: 'Architecture',
+    requiredSkills: [
+      'AWS',
+      'Azure',
+      'System Design',
+      'Cloud Security',
+      'Networking',
+      'Scalability'
+    ]
+  },
+  {
+    roleId: 'systems-engineer',
+    roleName: 'Systems Engineer',
+    description: 'Design and manage complex, integrated operating systems and networks.',
+    category: 'Infrastructure',
+    requiredSkills: [
+      'Linux',
+      'Networking',
+      'Bash',
+      'System Administration',
+      'Hardware Setup'
+    ]
+  },
+  {
+    roleId: 'sql-developer',
+    roleName: 'SQL Developer',
+    description: 'Write complex queries, stored procedures, and optimize database schemas.',
+    category: 'Data',
+    requiredSkills: [
+      'SQL',
+      'PostgreSQL',
+      'MySQL',
+      'Query Optimization',
+      'Schema Design'
+    ]
+  },
+  {
+    roleId: 'python-developer',
+    roleName: 'Python Developer',
+    description: 'Craft robust server-side applications, scripts, and automations strictly in Python.',
+    category: 'Software Engineering',
+    requiredSkills: [
+      'Python',
+      'Django',
+      'FastAPI',
+      'REST APIs',
+      'Scripting'
+    ]
   }
 ];
 
 export const seedRolesIfEmpty = async (): Promise<void> => {
   try {
+    let addedCount = 0;
     const roleCount = await Role.countDocuments();
-    
-    if (roleCount === 0) {
-      console.log('📦 No roles found in database. Seeding default roles...');
-      await Role.insertMany(defaultRoles);
-      console.log(`✅ Seeded ${defaultRoles.length} roles successfully`);
-    } else {
-      console.log(`✅ Found ${roleCount} roles in database`);
+
+    // Upsert each role to ensure we add any new ones
+    for (const roleDef of defaultRoles) {
+      const result = await Role.updateOne(
+        { roleId: roleDef.roleId },
+        { $set: roleDef },
+        { upsert: true }
+      );
+      if (result.upsertedCount > 0) {
+        addedCount++;
+      }
+    }
+
+    if (addedCount > 0) {
+      console.log(`✅ Seeded ${addedCount} new roles to the database.`);
     }
   } catch (error: any) {
     console.error('⚠️  Error seeding roles:', error.message);

@@ -1,4 +1,4 @@
-## Career Copilot – AI Skill Gap & Career Recommendation Platform
+## Elevora – AI Skill Gap & Career Recommendation Platform
 
 A production-ready full-stack web application that analyzes resumes, identifies skill gaps, and provides personalized career recommendations with learning roadmaps.
 
@@ -54,7 +54,7 @@ cd ..
 ```env
 PORT=4000
 NODE_ENV=development
-MONGO_URI=mongodb://localhost:27017/career-copilot
+MONGO_URI=mongodb://localhost:27017/elevora
 JWT_SECRET=your-super-secret-jwt-key-change-in-production
 JWT_EXPIRES_IN=7d
 AI_SERVICE_URL=http://localhost:8000
@@ -176,7 +176,7 @@ npm run dev
 ## 📁 Project Structure
 
 ```
-career-copilot/
+elevora/
 ├── frontend/
 │   ├── src/
 │   │   ├── api/          # API client & endpoints
