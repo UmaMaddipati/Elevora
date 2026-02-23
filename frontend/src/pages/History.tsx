@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { analysisApi, Analysis } from '../api/analyses';
+import { motion } from 'framer-motion';
 
 export const History: React.FC = () => {
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
@@ -28,6 +29,19 @@ export const History: React.FC = () => {
     if (score >= 80) return 'text-green-400';
     if (score >= 60) return 'text-yellow-400';
     return 'text-red-400';
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
   };
 
   const formatDate = (dateString: string) => {
@@ -57,7 +71,12 @@ export const History: React.FC = () => {
   return (
     <Layout>
       <div className="px-4 py-6 sm:px-0">
-        <div className="max-w-7xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-7xl mx-auto"
+        >
           <h1 className="text-3xl font-bold text-white mb-6">Analysis History</h1>
 
           {error && (
@@ -67,21 +86,29 @@ export const History: React.FC = () => {
           )}
 
           {analyses.length === 0 ? (
-            <div className="bg-gray-800 rounded-lg shadow-lg p-8 text-center">
-              <p className="text-gray-400 text-lg mb-4">No analysis history found.</p>
+            <div className="glass-panel glass-panel-hover rounded-2xl p-8 text-center">
+              <p className="text-gray-300 text-lg mb-4">No analysis history found.</p>
               <button
                 onClick={() => navigate('/upload')}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md"
+                className="bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-6 py-2 rounded-md transition-colors"
               >
                 Upload Your First Resume
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
               {analyses.map((analysis) => (
-                <div
+                <motion.div
+                  variants={itemVariants}
+                  whileHover={{ scale: 1.02, y: -5 }}
+                  whileTap={{ scale: 0.98 }}
                   key={analysis.id}
-                  className="bg-gray-800 rounded-lg shadow-lg p-6 hover:bg-gray-750 cursor-pointer transition-colors border border-gray-700"
+                  className="glass-panel glass-panel-hover rounded-2xl p-6 cursor-pointer"
                   onClick={() => handleViewAnalysis(analysis.id)}
                 >
                   <div className="flex justify-between items-start mb-4">
@@ -119,11 +146,11 @@ export const History: React.FC = () => {
                       View Details
                     </button>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       </div>
     </Layout>
   );

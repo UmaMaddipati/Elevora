@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { analysisApi, Analysis } from '../api/analyses';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { motion } from 'framer-motion';
 
 export const Dashboard: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -45,8 +46,15 @@ export const Dashboard: React.FC = () => {
   if (isLoading) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-xl text-white">Loading analysis...</div>
+        <div className="px-4 py-6 sm:px-0">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <div className="h-10 w-48 mb-6 rounded bg-white/5 skeleton-shimmer"></div>
+            <div className="h-48 w-full rounded-2xl bg-white/5 skeleton-shimmer glass-panel"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="h-80 w-full rounded-2xl bg-white/5 skeleton-shimmer glass-panel"></div>
+              <div className="h-80 w-full rounded-2xl bg-white/5 skeleton-shimmer glass-panel"></div>
+            </div>
+          </div>
         </div>
       </Layout>
     );
@@ -79,14 +87,34 @@ export const Dashboard: React.FC = () => {
     return 'text-red-400';
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+  };
+
   return (
     <Layout>
       <div className="px-4 py-6 sm:px-0">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-bold text-white mb-6">Dashboard</h1>
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="show"
+          className="max-w-7xl mx-auto"
+        >
+          <motion.h1 variants={itemVariants} className="text-3xl font-bold text-white mb-6">Dashboard</motion.h1>
 
           {/* Match Score Card */}
-          <div className="bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+          <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6 mb-6">
             <div className="text-center">
               <p className="text-gray-400 mb-2">Match Score for</p>
               <h2 className="text-2xl font-semibold text-white mb-4">{analysis.targetRoleName}</h2>
@@ -95,12 +123,12 @@ export const Dashboard: React.FC = () => {
               </div>
               <div className="text-gray-400 mt-2">out of 100</div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Charts Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             {/* Skills Overview Pie Chart */}
-            <div className="bg-gray-800 rounded-lg shadow-lg p-6">
+            <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6">
               <h3 className="text-xl font-semibold text-white mb-4">Skills Overview</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
@@ -121,10 +149,10 @@ export const Dashboard: React.FC = () => {
                   <Tooltip />
                 </PieChart>
               </ResponsiveContainer>
-            </div>
+            </motion.div>
 
             {/* Top Skills Bar Chart */}
-            <div className="bg-gray-800 rounded-lg shadow-lg p-6">
+            <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6">
               <h3 className="text-xl font-semibold text-white mb-4">Top Skills</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={topSkills}>
@@ -132,16 +160,16 @@ export const Dashboard: React.FC = () => {
                   <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} stroke="#9ca3af" />
                   <YAxis stroke="#9ca3af" />
                   <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', color: '#fff' }} />
-                  <Bar dataKey="value" fill="#3b82f6" />
+                  <Bar dataKey="value" fill="#22d3ee" />
                 </BarChart>
               </ResponsiveContainer>
-            </div>
+            </motion.div>
           </div>
 
           {/* Skills Lists */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             {/* Matched Skills */}
-            <div className="bg-gray-800 rounded-lg shadow-lg p-6">
+            <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6">
               <h3 className="text-xl font-semibold text-green-400 mb-4">
                 Matched Skills ({analysis.matchedSkills.length})
               </h3>
@@ -164,10 +192,10 @@ export const Dashboard: React.FC = () => {
                   <p className="text-gray-400">No matched skills found.</p>
                 )}
               </div>
-            </div>
+            </motion.div>
 
             {/* Missing Skills */}
-            <div className="bg-gray-800 rounded-lg shadow-lg p-6">
+            <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6">
               <h3 className="text-xl font-semibold text-red-400 mb-4">
                 Missing Skills ({analysis.missingSkills.length})
               </h3>
@@ -185,12 +213,12 @@ export const Dashboard: React.FC = () => {
                   <p className="text-gray-400">No missing skills. Great job!</p>
                 )}
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Recommended Roles */}
           {analysis.recommendedRoles.length > 0 && (
-            <div className="bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+            <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6 mb-6">
               <h3 className="text-xl font-semibold text-white mb-4">Recommended Roles</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {analysis.recommendedRoles.map((role, idx) => (
@@ -199,23 +227,23 @@ export const Dashboard: React.FC = () => {
                     className="bg-gray-700 rounded-lg p-4 border border-gray-600"
                   >
                     <h4 className="text-lg font-semibold text-white mb-1">{role.roleName}</h4>
-                    <div className="text-blue-400 font-bold mb-2">{role.matchScore}% Match</div>
+                    <div className="text-cyan-400 font-bold mb-2">{role.matchScore}% Match</div>
                     <p className="text-gray-300 text-sm">{role.reason}</p>
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* Learning Roadmap */}
           {analysis.learningRoadmap.length > 0 && (
-            <div className="bg-gray-800 rounded-lg shadow-lg p-6">
+            <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6">
               <h3 className="text-xl font-semibold text-white mb-4">Learning Roadmap</h3>
               <div className="space-y-4">
                 {analysis.learningRoadmap.map((week, idx) => (
-                  <div key={idx} className="bg-gray-700 rounded-lg p-4 border-l-4 border-blue-500">
+                  <div key={idx} className="bg-gray-700/50 rounded-lg p-4 border-l-4 border-cyan-400">
                     <div className="flex items-center mb-2">
-                      <span className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-semibold mr-3">
+                      <span className="bg-cyan-500 text-black px-3 py-1 rounded-full text-sm font-bold mr-3">
                         Week {week.week}
                       </span>
                       <h4 className="text-lg font-semibold text-white">{week.title}</h4>
@@ -227,7 +255,7 @@ export const Dashboard: React.FC = () => {
                           {week.skills.map((skill, skillIdx) => (
                             <span
                               key={skillIdx}
-                              className="bg-blue-900/50 text-blue-300 px-2 py-1 rounded text-xs"
+                              className="bg-cyan-900/40 text-cyan-300 px-2 py-1 rounded text-xs border border-cyan-800"
                             >
                               {skill}
                             </span>
@@ -256,9 +284,9 @@ export const Dashboard: React.FC = () => {
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       </div>
     </Layout>
   );

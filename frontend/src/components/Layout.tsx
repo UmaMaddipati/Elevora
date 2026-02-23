@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { motion } from 'framer-motion';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -19,9 +20,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen animated-gradient-bg text-white">
       {/* Navbar */}
-      <nav className="bg-gray-800 border-b border-gray-700">
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+        className="sticky top-0 z-50 glass-panel border-b border-white/10 relative-z"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex">
@@ -32,8 +38,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Link
                   to="/dashboard"
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${isActive('/dashboard')
-                      ? 'border-blue-500 text-white'
-                      : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
+                    ? 'border-cyan-400 text-cyan-400'
+                    : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
                     }`}
                 >
                   Dashboard
@@ -41,8 +47,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Link
                   to="/upload"
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${isActive('/upload')
-                      ? 'border-blue-500 text-white'
-                      : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
+                    ? 'border-cyan-400 text-cyan-400'
+                    : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
                     }`}
                 >
                   Upload Resume
@@ -50,8 +56,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Link
                   to="/history"
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${isActive('/history')
-                      ? 'border-blue-500 text-white'
-                      : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
+                    ? 'border-cyan-400 text-cyan-400'
+                    : 'border-transparent text-gray-300 hover:border-gray-300 hover:text-white'
                     }`}
                 >
                   History
@@ -59,22 +65,27 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               </div>
             </div>
             <div className="flex items-center">
-              <span className="text-gray-300 mr-4">{user?.name}</span>
+              <span className="text-gray-200 mr-4 font-medium">{user?.name}</span>
               <button
                 onClick={handleLogout}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium"
+                className="motion-safe:hover:scale-105 active:scale-95 transition-transform bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium shadow-lg shadow-red-500/30"
               >
                 Logout
               </button>
             </div>
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+      <motion.main
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8 relative-z"
+      >
         {children}
-      </main>
+      </motion.main>
     </div>
   );
 };
