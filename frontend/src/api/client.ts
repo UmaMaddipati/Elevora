@@ -6,7 +6,7 @@ import axios from 'axios';
  */
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api', // Fallback for local dev if env var missing
-  timeout: 300000, // 5 minutes to prevent browser giving up on AI generation early
+  timeout: 125000, // Match the backend's bounded AI request timeout
   headers: {
     'Content-Type': 'application/json'
   }

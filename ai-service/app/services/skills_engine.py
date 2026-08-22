@@ -1,5 +1,6 @@
 import json
 import os
+import asyncio
 from typing import List, Dict
 
 import google.generativeai as genai
@@ -155,7 +156,17 @@ async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> Anal
     """
     
     try:
-        response = await model.generate_content_async(prompt)
+        response = await asyncio.wait_for(
+            model.generate_content_async(
+                prompt,
+                generation_config={
+                    "temperature": 0.2,
+                    "max_output_tokens": 4096,
+                    "response_mime_type": "application/json",
+                },
+            ),
+            timeout=110,
+        )
         text = response.text
         
         # Clean markdown formatting if present

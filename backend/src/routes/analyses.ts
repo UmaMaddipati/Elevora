@@ -42,13 +42,6 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
 
     // Call AI service
     try {
-      // Quick health check (optional, but helps with debugging)
-      try {
-        await axios.get(`${config.aiServiceUrl}/health`, { timeout: 5000 });
-      } catch (healthError: any) {
-        console.warn('AI service health check failed, proceeding anyway:', healthError.message);
-      }
-
       const formData = new FormData();
       formData.append('file', fs.createReadStream(resume.path), {
         filename: resume.originalName,
@@ -63,7 +56,7 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
           headers: {
             ...formData.getHeaders()
           },
-          timeout: 300000, // 300 second timeout (5 minutes) for deep AI generation
+          timeout: 120000, // Keep failed AI requests from hanging for five minutes
           maxContentLength: Infinity,
           maxBodyLength: Infinity
         }
