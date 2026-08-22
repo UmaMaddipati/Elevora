@@ -1,11 +1,16 @@
 import axios from 'axios';
 
+const configuredApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const apiBaseUrl = configuredApiUrl.endsWith('/api')
+  ? configuredApiUrl
+  : `${configuredApiUrl}/api`;
+
 /**
  * API Client
  * Configured axios instance with base URL and auth token interceptor
  */
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api', // Fallback for local dev if env var missing
+  baseURL: apiBaseUrl,
   timeout: 125000, // Match the backend's bounded AI request timeout
   headers: {
     'Content-Type': 'application/json'
