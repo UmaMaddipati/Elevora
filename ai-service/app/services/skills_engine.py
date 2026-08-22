@@ -29,10 +29,7 @@ def _find_role(target_role_id: str, roles: List[Dict]) -> Dict:
     for role in roles:
         if role.get("roleId") == target_role_id:
             return role
-    return roles[0] if roles else {
-        "roleId": target_role_id,
-        "roleName": target_role_id.replace("-", " ").title(),
-    }
+    raise ValueError(f"Unknown target role: {target_role_id}")
 
 # Configure Gemini with environment variable
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -44,19 +41,75 @@ def get_gemini_model():
     # Use gemini-2.5-flash for very fast, capable reasoning
     return genai.GenerativeModel('gemini-2.5-flash')
 
+def _skill_in_resume(skill: str, resume_text: str) -> bool:
+    return skill.casefold() in resume_text.casefold()
+
+def _fallback_analysis(resume_text: str, target_role: Dict, roles: List[Dict]) -> AnalysisResponse:
+    def role_score(candidate_role: Dict) -> int:
+        required_skills = candidate_role.get("requiredSkills", [])
+        if not required_skills:
+            return 0
+        matched_count = sum(_skill_in_resume(skill, resume_text) for skill in required_skills)
+        return round(matched_count / len(required_skills) * 100)
+
+    target_skills = target_role.get("requiredSkills", [])
+    matched_skills = [
+        Skill(name=skill, matched=True, confidence=1.0)
+        for skill in target_skills
+        if _skill_in_resume(skill, resume_text)
+    ]
+    missing_skills = [
+        Skill(name=skill, matched=False, confidence=0.0)
+        for skill in target_skills
+        if not _skill_in_resume(skill, resume_text)
+    ]
+
+    alternatives = sorted(
+        (candidate for candidate in roles if candidate.get("roleId") != target_role.get("roleId")),
+        key=role_score,
+        reverse=True,
+    )[:6]
+    recommended_roles = [
+        RecommendedRole(
+            roleId=candidate["roleId"],
+            roleName=candidate["roleName"],
+            matchScore=role_score(candidate),
+            reason="Calculated from the skills found in the resume while AI is unavailable.",
+        )
+        for candidate in alternatives
+    ]
+
+    return AnalysisResponse(
+        targetRoleId=target_role["roleId"],
+        targetRoleName=target_role["roleName"],
+        matchScore=role_score(target_role),
+        matchedSkills=matched_skills,
+        missingSkills=missing_skills,
+        recommendedRoles=recommended_roles,
+        learningRoadmap=[],
+    )
+
 async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> AnalysisResponse:
     roles = load_roles()
     role = _find_role(target_role_id, roles)
     
     model = get_gemini_model()
     required_skills_json = json.dumps(role.get('requiredSkills', []))
+    available_roles_json = json.dumps([
+        {"roleId": candidate.get("roleId"), "roleName": candidate.get("roleName"), "requiredSkills": candidate.get("requiredSkills", [])}
+        for candidate in roles
+    ])
 
     prompt = f"""
     You are an expert technical recruiter and career counselor.
-    Analyze the following resume text to see if the candidate is a good fit for the role: "{role.get('roleName')}".
+    Analyze the following resume text against the selected role and every available alternative role.
+    The selected role is: "{role.get('roleName')}".
 
     The officially recognized REQUIRED SKILLS for this role are strictly defined by this JSON array:
     {required_skills_json}
+
+    All available roles and their required skills are:
+    {available_roles_json}
 
     Resume Text:
     {resume_text}
@@ -66,8 +119,8 @@ async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> Anal
     2. Output "matchedSkills" where the "name" must be an EXACT string match from the REQUIRED SKILLS array.
     3. Output "missingSkills" where the "name" must be an EXACT string match from the REQUIRED SKILLS array. 
        - CRITICAL RULE: Every single string in the {required_skills_json} array MUST appear exactly once in your output, either in "matchedSkills" or "missingSkills". DO NOT add any extra skills.
-    4. Calculate an overall matchScore (0.0 to 100.0) based purely on the ratio of matched skills vs total required skills.
-    5. Propose up to 6 alternative recommended roles that fit their current skills with matchScores out of 100 and a detailed 'reason' for each.
+    4. Calculate the selected role's matchScore (0.0 to 100.0) from the same resume evidence used for matchedSkills and missingSkills.
+    5. Evaluate every available role using the same resume evidence and the same scoring method, then return up to 6 alternatives (excluding the selected role) with matchScores out of 100 and a detailed 'reason' for each.
     6. Generate a comprehensive learning roadmap spanning up to 8 weeks focusing strictly on teaching the "missingSkills".
        - For each week, provide a focus title and list the specific missing skills to learn.
        - Provide 3 to 5 realistic online learning resources (e.g., courses, documentation) per week.
@@ -76,7 +129,7 @@ async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> Anal
     IMPORTANT: For every object in "matchedSkills" and "missingSkills", the "name" field MUST be an exact, literal match to one of the elements in this array: {required_skills_json}. Do not add extra words or examples.
     
     {{
-      "matchScore": 85.5,
+    "matchScore": 85,
       "matchedSkills": [
         {{"name": "insert_exact_skill_string_here", "matched": true, "confidence": 0.9}}
       ],
@@ -137,22 +190,19 @@ async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> Anal
             if req_skill not in matched_names and req_skill not in missing_names:
                 filtered_missing.append(Skill(name=req_skill, matched=False, confidence=0.0))
                 
-        # Calculate exactly the score out of ONLY required skills to be perfectly strict
-        total_req_skills = len(valid_skills)
-        strict_score = (len(filtered_matched) / total_req_skills * 100) if total_req_skills > 0 else 0.0
-        data["matchScore"] = round(strict_score)
-        
         matched_skills = filtered_matched
         missing_skills = filtered_missing
         
+        known_roles = {candidate.get("roleId"): candidate for candidate in roles}
         recommended_roles = [
             RecommendedRole(
-                roleId=r.get("roleId", r.get("roleName", "unknown").lower().replace(" ", "-")),
-                roleName=r.get("roleName", "Unknown"),
-                matchScore=round(float(r.get("matchScore", 50.0))),
+                roleId=r.get("roleId"),
+                roleName=known_roles[r.get("roleId")]["roleName"],
+                matchScore=max(0, min(100, round(float(r.get("matchScore", 0.0))))),
                 reason=r.get("reason", "Good fit based on profile")
             )
             for r in data.get("recommendedRoles", [])
+            if r.get("roleId") in known_roles and r.get("roleId") != role["roleId"]
         ]
         
         learning_roadmap = []
@@ -168,10 +218,12 @@ async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> Anal
                 resources=resources
             ))
             
+        ai_match_score = max(0, min(100, round(float(data.get("matchScore")))))
+
         return AnalysisResponse(
             targetRoleId=role["roleId"],
             targetRoleName=role["roleName"],
-            matchScore=round(float(data.get("matchScore", 50.0))),
+            matchScore=ai_match_score,
             matchedSkills=matched_skills,
             missingSkills=missing_skills,
             recommendedRoles=recommended_roles,
@@ -180,13 +232,4 @@ async def analyze_resume_for_role(resume_text: str, target_role_id: str) -> Anal
         
     except Exception as e:
         print(f"Direct AI Analysis heavily failed: {e}")
-        # Fallback response to not break UI entirely
-        return AnalysisResponse(
-            targetRoleId=role["roleId"],
-            targetRoleName=role["roleName"],
-            matchScore=50.0,
-            matchedSkills=[Skill(name="Error parsing resume", matched=True, confidence=1.0)],
-            missingSkills=[],
-            recommendedRoles=[],
-            learningRoadmap=[],
-        )
+        return _fallback_analysis(resume_text, role, roles)

@@ -81,6 +81,10 @@ export const Dashboard: React.FC = () => {
     ...analysis.missingSkills.slice(0, 5).map(s => ({ name: s.name, value: 0, type: 'Missing' }))
   ];
 
+  const alternativeRoles = analysis.recommendedRoles.filter(
+    role => role.roleId !== analysis.targetRoleId
+  );
+
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'text-green-400';
     if (score >= 60) return 'text-yellow-400';
@@ -119,7 +123,7 @@ export const Dashboard: React.FC = () => {
               <p className="text-gray-400 mb-2">Match Score for</p>
               <h2 className="text-2xl font-semibold text-white mb-4">{analysis.targetRoleName}</h2>
               <div className={`text-6xl font-bold ${getScoreColor(analysis.matchScore)}`}>
-                {analysis.matchScore}
+                {analysis.matchScore}%
               </div>
               <div className="text-gray-400 mt-2">out of 100</div>
             </div>
@@ -217,11 +221,25 @@ export const Dashboard: React.FC = () => {
           </div>
 
           {/* Recommended Roles */}
-          {analysis.recommendedRoles.length > 0 && (
+          {(analysis.recommendedRoles.length > 0 || analysis.targetRoleName) && (
             <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-6 mb-6">
-              <h3 className="text-xl font-semibold text-white mb-4">Recommended Roles</h3>
+              <h3 className="text-xl font-semibold text-white mb-4">Role Matches</h3>
+              <div className="mb-4 rounded-lg border border-cyan-500/40 bg-cyan-900/20 p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-cyan-300">Selected target role</p>
+                    <h4 className="text-lg font-semibold text-white">{analysis.targetRoleName}</h4>
+                  </div>
+                  <div className={`text-2xl font-bold ${getScoreColor(analysis.matchScore)}`}>
+                    {analysis.matchScore}%
+                  </div>
+                </div>
+              </div>
+              {alternativeRoles.length > 0 && (
+                <h4 className="text-lg font-semibold text-white mb-3">Alternative roles</h4>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {analysis.recommendedRoles.map((role, idx) => (
+                {alternativeRoles.map((role, idx) => (
                   <div
                     key={idx}
                     className="bg-gray-700 rounded-lg p-4 border border-gray-600"

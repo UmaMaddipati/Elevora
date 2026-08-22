@@ -61,8 +61,14 @@ AI_SERVICE_URL=http://localhost:8000
 UPLOAD_PATH=./uploads
 ```
 
-**AI Service** (optional, uses defaults):
-- No `.env` needed, but you can set `PORT=8000` if needed
+**AI Service** (`ai-service/.env`, never commit this file):
+```env
+GEMINI_API_KEY=your-gemini-api-key
+PORT=8000
+```
+
+Copy `ai-service/.env.example` to `ai-service/.env` for local development. For Render,
+add `GEMINI_API_KEY` in the AI service's Environment settings before deploying.
 
 ### Step 3: Start MongoDB
 

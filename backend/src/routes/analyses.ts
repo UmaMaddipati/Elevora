@@ -107,7 +107,7 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
       console.error('Error code:', aiError.code);
       console.error('Error details:', aiError.response?.data || aiError.message);
 
-      // If AI service is unavailable or connection reset, return stub response
+      // Do not save fabricated analysis data when the AI service is unavailable.
       const isConnectionError =
         aiError.code === 'ECONNREFUSED' ||
         aiError.code === 'ECONNRESET' ||
@@ -118,51 +118,8 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response): Promise<
         aiError.response?.status >= 500;
 
       if (isConnectionError) {
-        console.warn('⚠️  AI service unavailable, using stub response');
-        const stubAnalysis = new Analysis({
-          userId: req.userId,
-          resumeId: resume._id,
-          targetRoleId,
-          targetRoleName: 'Stub Role',
-          matchScore: 75,
-          matchedSkills: [
-            { name: 'Python', matched: true, confidence: 0.9 },
-            { name: 'SQL', matched: true, confidence: 0.8 }
-          ],
-          missingSkills: [
-            { name: 'Machine Learning', matched: false },
-            { name: 'Docker', matched: false }
-          ],
-          recommendedRoles: [
-            {
-              roleId: 'data-analyst',
-              roleName: 'Data Analyst',
-              matchScore: 85,
-              reason: 'Strong match based on your skills'
-            }
-          ],
-          learningRoadmap: [
-            {
-              week: 1,
-              title: 'Introduction to Machine Learning',
-              skills: ['Machine Learning Basics'],
-              resources: [
-                {
-                  title: 'ML Crash Course',
-                  url: 'https://developers.google.com/machine-learning/crash-course',
-                  type: 'course'
-                }
-              ]
-            }
-          ]
-        });
-
-        await stubAnalysis.save();
-        const stubResponse = stubAnalysis.toObject();
-        res.status(201).json({
-          ...stubResponse,
-          id: stubAnalysis._id.toString()
-        });
+        console.warn('AI service unavailable:', aiError.message);
+        res.status(503).json({ error: 'AI service is unavailable. Check the Gemini configuration and try again.' });
         return;
       }
 
